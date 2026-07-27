@@ -3,3 +3,12 @@ uvicorn[standard]
 python-multipart
 pillow
 pydantic-settings
+
+# Required only for INFERENCE_BACKEND=catvton (real model inference).
+# Install torch/torchvision separately with the CPU wheel index first:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+diffusers
+transformers
+accelerate
+huggingface_hub
+safetensors

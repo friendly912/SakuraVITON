@@ -23,8 +23,13 @@ def health() -> HealthResponse:
 async def try_on(
     person_image: UploadFile = File(...),
     cloth_image: UploadFile = File(...),
+    mask_image: UploadFile | None = File(None),
 ) -> Response:
-    for upload in (person_image, cloth_image):
+    uploads = [person_image, cloth_image]
+    if mask_image is not None:
+        uploads.append(mask_image)
+
+    for upload in uploads:
         if upload.content_type not in ALLOWED_CONTENT_TYPES:
             raise HTTPException(
                 status_code=400,
@@ -33,8 +38,13 @@ async def try_on(
 
     person_bytes = await person_image.read()
     cloth_bytes = await cloth_image.read()
+    mask_bytes = await mask_image.read() if mask_image is not None else None
 
-    for name, data in (("person_image", person_bytes), ("cloth_image", cloth_bytes)):
+    named_payloads = [("person_image", person_bytes), ("cloth_image", cloth_bytes)]
+    if mask_bytes is not None:
+        named_payloads.append(("mask_image", mask_bytes))
+
+    for name, data in named_payloads:
         if len(data) > settings.max_image_size_bytes:
             raise HTTPException(
                 status_code=413,
@@ -43,7 +53,7 @@ async def try_on(
 
     service = get_inference_service()
     try:
-        result_bytes = service.run(person_bytes, cloth_bytes)
+        result_bytes = service.run(person_bytes, cloth_bytes, mask_bytes)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
