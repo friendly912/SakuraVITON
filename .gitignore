@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node (frontend has its own .gitignore too, this covers root-level just in case)
+node_modules/
+
+# Env / secrets
+.env
+.env.*
+
+# OS
+.DS_Store
